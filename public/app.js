@@ -32,6 +32,7 @@ const DEFAULT_LANGUAGES = [
 ].sort((a, b) => a.name.localeCompare(b.name));
 
 let languages = [...DEFAULT_LANGUAGES];
+let activeAudio = null;
 
 function toast(message) {
   const node = $("toast");
@@ -199,12 +200,41 @@ $("copyResult").addEventListener("click", async () => {
 
 function speak(text, language) {
   if (!text.trim()) return toast("There is no text to read.");
-  if (!("speechSynthesis" in window)) return toast("Text-to-speech is not supported in this browser.");
-  speechSynthesis.cancel();
+
+  const langCode = !language || language === "auto" ? "en" : language.toLowerCase();
+
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio = null;
+  }
+
+  const playFallbackAudio = () => {
+    const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(langCode)}&q=${encodeURIComponent(text.slice(0, 200))}`;
+    activeAudio = new Audio(ttsUrl);
+    activeAudio.play().catch(() => {
+      toast(`No voice available for "${langCode.toUpperCase()}" on this device.`);
+    });
+  };
+
+  if (!("speechSynthesis" in window)) {
+    return playFallbackAudio();
+  }
+
+  const voices = speechSynthesis.getVoices();
+  const matchedVoice = voices.find(v => v.lang.toLowerCase().startsWith(langCode));
+
+  if (voices.length > 0 && !matchedVoice) {
+    return playFallbackAudio();
+  }
+
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = language === "auto" ? "en" : language;
+  utterance.lang = matchedVoice ? matchedVoice.lang : langCode;
+  if (matchedVoice) utterance.voice = matchedVoice;
+  utterance.onerror = () => playFallbackAudio();
   speechSynthesis.speak(utterance);
 }
+
 $("listenSource").addEventListener("click", () => speak(sourceText.value, sourceLanguage.value));
 $("listenResult").addEventListener("click", () => speak(resultText.value, targetLanguage.value));
 
