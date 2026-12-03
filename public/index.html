@@ -1,107 +1,442 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101a33">
-  <title>LinguaFlow — Every language. One connection.</title>
+
+  <meta name="description" content="LinguaFlow makes communication easier with text, voice and image translation.">
+
+  <title>LinguaFlow — Every Language. One Connection.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="/styles.css">
+
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="/app.js" defer></script>
 </head>
+
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="/" aria-label="LinguaFlow home">
-        <span class="brand-mark">文</span>
-        <span>Lingua<span class="brand-accent">Flow</span><small>EVERY LANGUAGE. ONE CONNECTION.</small></span>
-      </a>
-      <div class="top-actions">
-        <span class="status-dot" id="serviceStatus">Checking service</span>
-        <button class="icon-button" id="themeToggle" type="button" aria-label="Switch colour theme">☾</button>
+
+<div class="app-shell">
+
+  <!-- HEADER -->
+  <header class="topbar">
+
+    <a class="brand" href="/" aria-label="LinguaFlow home">
+      <span class="brand-mark">文</span>
+      <span class="brand-name">
+        Lingua<span class="brand-accent">Flow</span>
+        <small>EVERY LANGUAGE. ONE CONNECTION.</small>
+      </span>
+    </a>
+
+    <div class="top-actions">
+      <span class="status-dot" id="serviceStatus">
+        Checking service
+      </span>
+
+      <button class="icon-button" id="themeToggle" type="button" aria-label="Switch colour theme">
+        ☾
+      </button>
+    </div>
+
+  </header>
+
+
+  <!-- HERO -->
+  <main>
+
+    <section class="hero">
+
+      <div class="eyebrow">
+        YOUR WORLD, WITHOUT LANGUAGE BARRIERS
       </div>
-    </header>
 
-    <main>
-      <section class="hero">
-        <div class="eyebrow">YOUR WORLD, WITHOUT LANGUAGE BARRIERS</div>
-        <h1>Say it your way.<br><span>Understand every day.</span></h1>
-        <p>Translate text, speak naturally, and read words from images — all in one place.</p>
-      </section>
+      <h1>
+        Language connects us.<br>
+        <span>LinguaFlow brings us closer.</span>
+      </h1>
 
-      <nav class="tabs" aria-label="Translation tools">
-        <button class="tab active" data-panel="textPanel">⌨ Text</button>
-        <button class="tab" data-panel="voicePanel">◖ Voice</button>
-        <button class="tab" data-panel="imagePanel">▧ Image</button>
-        <button class="tab" data-panel="historyPanel">◷ History</button>
-      </nav>
+      <p>
+        Translate conversations, understand documents and communicate
+        across languages with one intelligent workspace.
+      </p>
 
-      <section class="panel active" id="textPanel">
-        <div class="language-row">
-          <label class="select-wrap"><span>FROM</span><select id="sourceLanguage"><option value="auto">Detect language</option></select></label>
-          <button class="swap-button" id="swapLanguages" title="Swap languages" aria-label="Swap languages">⇄</button>
-          <label class="select-wrap"><span>TO</span><select id="targetLanguage"><option value="fr">French</option></select></label>
+      <div class="hero-highlights">
+        <span>✦ Text translation</span>
+        <span>✦ Voice recognition</span>
+        <span>✦ Image translation</span>
+      </div>
+
+    </section>
+
+
+    <!-- TRANSLATION NAVIGATION -->
+    <nav class="tabs" aria-label="Translation tools">
+
+      <button class="tab active" data-panel="textPanel" type="button">
+        ⌨ Text
+      </button>
+
+      <button class="tab" data-panel="voicePanel" type="button">
+        ◖ Voice
+      </button>
+
+      <button class="tab" data-panel="imagePanel" type="button">
+        ▧ Image
+      </button>
+
+      <button class="tab" data-panel="historyPanel" type="button">
+        ◷ History
+      </button>
+
+    </nav>
+
+
+    <!-- TEXT TRANSLATION -->
+    <section class="panel active" id="textPanel">
+
+      <div class="panel-heading">
+        <div>
+          <span class="section-label">TRANSLATION WORKSPACE</span>
+          <h2>Translate anything.</h2>
+          <p>Enter your message and choose your preferred languages.</p>
         </div>
+      </div>
 
-        <div class="translation-grid">
-          <div class="text-card">
-            <div class="card-heading"><label for="sourceText">Your text</label><span id="characterCount">0 / 5000</span></div>
-            <textarea id="sourceText" maxlength="5000" placeholder="Type or paste something you want to translate…"></textarea>
-            <div class="card-footer"><button class="text-action" id="clearText">Clear</button><button class="text-action" id="listenSource">▶ Listen</button></div>
+
+      <div class="language-row">
+
+        <label class="select-wrap">
+          <span>FROM</span>
+          <select id="sourceLanguage">
+            <option value="auto">Detect language</option>
+          </select>
+        </label>
+
+        <button class="swap-button" id="swapLanguages" type="button"
+          title="Swap languages" aria-label="Swap languages">
+          ⇄
+        </button>
+
+        <label class="select-wrap">
+          <span>TO</span>
+          <select id="targetLanguage">
+            <option value="fr">French</option>
+          </select>
+        </label>
+
+      </div>
+
+
+      <div class="translation-grid">
+
+        <div class="text-card">
+
+          <div class="card-heading">
+            <label for="sourceText">Your text</label>
+            <span id="characterCount">0 / 5000</span>
           </div>
-          <div class="text-card output-card">
-            <div class="card-heading"><label for="resultText">Translation</label><span id="detectedLabel">Ready when you are</span></div>
-            <textarea id="resultText" placeholder="Your translation will appear here…" readonly></textarea>
-            <div class="card-footer"><button class="text-action" id="copyResult">Copy result</button><button class="text-action" id="listenResult">▶ Listen</button></div>
+
+          <textarea
+            id="sourceText"
+            maxlength="5000"
+            placeholder="Type or paste something you want to translate..."
+          ></textarea>
+
+          <div class="card-footer">
+            <button class="text-action" id="clearText" type="button">
+              Clear
+            </button>
+
+            <button class="text-action" id="listenSource" type="button">
+              ▶ Listen
+            </button>
           </div>
+
         </div>
-        <div class="primary-row"><button class="primary-button" id="translateButton">Translate text <span>→</span></button><span class="hint">Your translations are saved in this browser app's history.</span></div>
-      </section>
 
-      <section class="panel" id="voicePanel">
-        <div class="section-intro"><div class="feature-icon">🎙</div><div><h2>Speak to translate</h2><p>Choose your languages, record a short phrase, then translate the transcript.</p></div></div>
-        <div class="language-row compact">
-          <label class="select-wrap"><span>SPEAK IN</span><select id="voiceSource"><option value="en">English</option></select></label>
-          <button class="swap-button" id="voiceSwap" aria-label="Swap voice languages">⇄</button>
-          <label class="select-wrap"><span>TRANSLATE TO</span><select id="voiceTarget"><option value="fr">French</option></select></label>
+
+        <div class="text-card output-card">
+
+          <div class="card-heading">
+            <label for="resultText">Translation</label>
+            <span id="detectedLabel">Ready when you are</span>
+          </div>
+
+          <textarea
+            id="resultText"
+            placeholder="Your translation will appear here..."
+            readonly
+          ></textarea>
+
+          <div class="card-footer">
+            <button class="text-action" id="copyResult" type="button">
+              Copy result
+            </button>
+
+            <button class="text-action" id="listenResult" type="button">
+              ▶ Listen
+            </button>
+          </div>
+
         </div>
-        <div class="voice-box">
-          <button class="mic-button" id="recordButton" aria-label="Start voice recording">🎙</button>
-          <strong id="recordStatus">Tap the microphone to start</strong>
-          <p id="voiceSupport">Your browser may ask for microphone permission.</p>
-          <textarea id="voiceTranscript" placeholder="Your recognized speech will appear here…"></textarea>
-          <button class="primary-button" id="translateVoice">Translate spoken text →</button>
-          <p class="small-note">Speech recognition support depends on your browser and device. Some browsers send audio to an online speech service.</p>
+
+      </div>
+
+
+      <div class="primary-row">
+
+        <button class="primary-button" id="translateButton" type="button">
+          Translate text <span>→</span>
+        </button>
+
+        <span class="hint">
+          Your translations are saved in your history.
+        </span>
+
+      </div>
+
+    </section>
+
+
+    <!-- VOICE TRANSLATION -->
+    <section class="panel" id="voicePanel">
+
+      <div class="section-intro">
+
+        <div class="feature-icon">🎙</div>
+
+        <div>
+          <span class="section-label">VOICE TRANSLATION</span>
+          <h2>Speak naturally.</h2>
+          <p>Turn spoken words into another language.</p>
         </div>
-      </section>
 
-      <section class="panel" id="imagePanel">
-        <div class="section-intro"><div class="feature-icon">▧</div><div><h2>Translate text in an image</h2><p>Upload a clear image. We'll extract the words, then translate them.</p></div></div>
-        <div class="language-row compact">
-          <label class="select-wrap"><span>IMAGE TEXT LANGUAGE</span><select id="ocrLanguage">
-            <option value="eng">English</option><option value="fra">French</option><option value="spa">Spanish</option><option value="deu">German</option><option value="ita">Italian</option><option value="por">Portuguese</option>
-          </select></label>
-          <span class="ocr-arrow">→</span>
-          <label class="select-wrap"><span>TRANSLATE TO</span><select id="imageTarget"><option value="fr">French</option></select></label>
+      </div>
+
+
+      <div class="language-row compact">
+
+        <label class="select-wrap">
+          <span>SPEAK IN</span>
+          <select id="voiceSource">
+            <option value="en">English</option>
+          </select>
+        </label>
+
+        <button class="swap-button" id="voiceSwap" type="button"
+          aria-label="Swap voice languages">
+          ⇄
+        </button>
+
+        <label class="select-wrap">
+          <span>TRANSLATE TO</span>
+          <select id="voiceTarget">
+            <option value="fr">French</option>
+          </select>
+        </label>
+
+      </div>
+
+
+      <div class="voice-box">
+
+        <div class="voice-decoration">VOICE STUDIO</div>
+
+        <button class="mic-button" id="recordButton" type="button"
+          aria-label="Start voice recording">
+          🎙
+        </button>
+
+        <strong id="recordStatus">
+          Tap the microphone to start
+        </strong>
+
+        <p id="voiceSupport">
+          Your browser may ask for microphone permission.
+        </p>
+
+        <textarea
+          id="voiceTranscript"
+          placeholder="Your recognized speech will appear here..."
+        ></textarea>
+
+        <button class="primary-button" id="translateVoice" type="button">
+          Translate spoken text →
+        </button>
+
+        <p class="small-note">
+          Speech recognition support depends on your browser and device.
+          Some browsers send audio to an online speech service.
+        </p>
+
+      </div>
+
+    </section>
+
+
+    <!-- IMAGE TRANSLATION -->
+    <section class="panel" id="imagePanel">
+
+      <div class="section-intro">
+
+        <div class="feature-icon">▧</div>
+
+        <div>
+          <span class="section-label">IMAGE TRANSLATION</span>
+          <h2>Words inside images.</h2>
+          <p>Extract text from images and translate it instantly.</p>
         </div>
-        <label class="upload-zone" for="imageFile"><span class="upload-symbol">＋</span><strong>Choose an image</strong><span>PNG, JPG or WEBP · Keep text clear and readable</span><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-        <div class="image-preview-wrap" id="imagePreviewWrap" hidden><img id="imagePreview" alt="Selected image preview"><button class="text-action" id="removeImage">Remove image</button></div>
-        <div class="ocr-progress" id="ocrProgress" hidden><div class="progress-track"><div id="progressBar"></div></div><span id="ocrStatus">Reading image…</span></div>
-        <label class="field-label" for="ocrText">Extracted text</label>
-        <textarea class="wide-textarea" id="ocrText" placeholder="Text detected in your image will appear here…"></textarea>
-        <button class="primary-button full-button" id="translateImage">Translate extracted text →</button>
-        <p class="small-note">Image text is processed in your browser using OCR. OCR quality depends on image clarity and the selected source language.</p>
-      </section>
 
-      <section class="panel" id="historyPanel">
-        <div class="section-intro history-heading"><div><h2>Recent translations</h2><p>Your latest translations saved on this device's app database.</p></div><button class="text-action" id="refreshHistory">Refresh</button></div>
-        <div id="historyList" class="history-list"><div class="empty-state">Your translation history will appear here.</div></div>
-      </section>
+      </div>
 
-      <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    </main>
 
-    <footer><span class="footer-brand">文 LinguaFlow</span><span>Built to bring people closer.</span></footer>
-  </div>
+      <div class="language-row compact">
+
+        <label class="select-wrap">
+          <span>IMAGE TEXT LANGUAGE</span>
+
+          <select id="ocrLanguage">
+            <option value="eng">English</option>
+            <option value="fra">French</option>
+            <option value="spa">Spanish</option>
+            <option value="deu">German</option>
+            <option value="ita">Italian</option>
+            <option value="por">Portuguese</option>
+          </select>
+        </label>
+
+        <span class="ocr-arrow">→</span>
+
+        <label class="select-wrap">
+          <span>TRANSLATE TO</span>
+
+          <select id="imageTarget">
+            <option value="fr">French</option>
+          </select>
+        </label>
+
+      </div>
+
+
+      <label class="upload-zone" for="imageFile">
+
+        <span class="upload-symbol">＋</span>
+
+        <strong>Upload your image</strong>
+
+        <span>
+          PNG, JPG or WEBP · Maximum 8 MB
+        </span>
+
+        <input
+          id="imageFile"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+        >
+
+      </label>
+
+
+      <div class="image-preview-wrap" id="imagePreviewWrap" hidden>
+
+        <img id="imagePreview" alt="Selected image preview">
+
+        <button class="text-action" id="removeImage" type="button">
+          Remove image
+        </button>
+
+      </div>
+
+
+      <div class="ocr-progress" id="ocrProgress" hidden>
+
+        <div class="progress-track">
+          <div id="progressBar"></div>
+        </div>
+
+        <span id="ocrStatus">Reading image...</span>
+
+      </div>
+
+
+      <label class="field-label" for="ocrText">
+        EXTRACTED TEXT
+      </label>
+
+      <textarea
+        class="wide-textarea"
+        id="ocrText"
+        placeholder="Text detected in your image will appear here..."
+      ></textarea>
+
+      <button class="primary-button full-button" id="translateImage" type="button">
+        Translate extracted text →
+      </button>
+
+      <p class="small-note">
+        Image text is processed in your browser using OCR.
+        Results depend on image clarity and language selection.
+      </p>
+
+    </section>
+
+
+    <!-- TRANSLATION HISTORY -->
+    <section class="panel" id="historyPanel">
+
+      <div class="section-intro history-heading">
+
+        <div>
+          <span class="section-label">YOUR ACTIVITY</span>
+          <h2>Translation history</h2>
+          <p>Review and reuse your previous translations.</p>
+        </div>
+
+        <button class="text-action" id="refreshHistory" type="button">
+          ↻ Refresh
+        </button>
+
+      </div>
+
+      <div id="historyList" class="history-list">
+
+        <div class="empty-state">
+          Your translation history will appear here.
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- NOTIFICATIONS -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer>
+
+    <div class="footer-brand">
+      <span class="brand-mark footer-mark">文</span>
+      <span>LinguaFlow</span>
+    </div>
+
+    <span>Every language. One connection.</span>
+
+    <span>© 2026 LinguaFlow. All rights reserved.</span>
+
+  </footer>
+
+</div>
+
 </body>
 </html>
