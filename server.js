@@ -1,5 +1,3 @@
-require("dotenv").config();
-
 const express = require("express");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
@@ -8,7 +6,6 @@ const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const API_KEY = process.env.GOOGLE_TRANSLATE_API_KEY;
 
 const db = new Database(path.join(__dirname, "linguaflow.db"));
 db.pragma("journal_mode = WAL");
@@ -29,6 +26,29 @@ const saveTranslation = db.prepare(`
   VALUES (?, ?, ?, ?)
 `);
 
+const DEFAULT_LANGUAGES = [
+  { code: "ar", name: "Arabic" },
+  { code: "bn", name: "Bengali" },
+  { code: "zh", name: "Chinese" },
+  { code: "nl", name: "Dutch" },
+  { code: "en", name: "English" },
+  { code: "fr", name: "French" },
+  { code: "de", name: "German" },
+  { code: "ha", name: "Hausa" },
+  { code: "hi", name: "Hindi" },
+  { code: "ig", name: "Igbo" },
+  { code: "it", name: "Italian" },
+  { code: "ja", name: "Japanese" },
+  { code: "ko", name: "Korean" },
+  { code: "pt", name: "Portuguese" },
+  { code: "ru", name: "Russian" },
+  { code: "es", name: "Spanish" },
+  { code: "sw", name: "Swahili" },
+  { code: "tr", name: "Turkish" },
+  { code: "ur", name: "Urdu" },
+  { code: "yo", name: "Yoruba" }
+].sort((a, b) => a.name.localeCompare(b.name));
+
 app.use(helmet({
   // Tesseract and its language data are loaded from jsDelivr in the browser.
   contentSecurityPolicy: {
@@ -36,7 +56,7 @@ app.use(helmet({
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'", "https://cdn.jsdelivr.net"],
       workerSrc: ["'self'", "blob:"],
-      connectSrc: ["'self'", "https://translation.googleapis.com", "https://cdn.jsdelivr.net"],
+      connectSrc: ["'self'", "https://api.mymemory.translated.net", "https://cdn.jsdelivr.net"],
       imgSrc: ["'self'", "data:", "blob:"],
       styleSrc: ["'self'", "'unsafe-inline'"]
     }
@@ -54,48 +74,17 @@ const apiLimiter = rateLimit({
 });
 app.use("/api", apiLimiter);
 
-function requireApiKey(req, res, next) {
-  if (!API_KEY) {
-    return res.status(503).json({
-      error: "Translation is not configured yet. Add GOOGLE_TRANSLATE_API_KEY to your .env file and restart the server."
-    });
-  }
-  next();
-}
-
 app.get("/api/health", (req, res) => {
-  res.json({ ok: true, configured: Boolean(API_KEY) });
+  res.json({ ok: true, configured: true, provider: "mymemory" });
 });
 
-// Get the languages currently offered by the configured translation service.
-app.get("/api/languages", requireApiKey, async (req, res) => {
-  try {
-    const url = new URL("https://translation.googleapis.com/language/translate/v2/languages");
-    url.searchParams.set("target", "en");
-    url.searchParams.set("key", API_KEY);
-
-    const upstream = await fetch(url);
-    const data = await upstream.json();
-
-    if (!upstream.ok) {
-      return res.status(upstream.status).json({
-        error: data.error?.message || "Could not load supported languages."
-      });
-    }
-
-    res.json({
-      languages: (data.data?.languages || []).map(item => ({
-        code: item.language,
-        name: item.name
-      })).sort((a, b) => a.name.localeCompare(b.name))
-    });
-  } catch (error) {
-    res.status(502).json({ error: "Could not contact the language service." });
-  }
+// Return supported languages for the UI dropdowns.
+app.get("/api/languages", (req, res) => {
+  res.json({ languages: DEFAULT_LANGUAGES });
 });
 
-// Translate a text string and store it in local SQLite history.
-app.post("/api/translate", requireApiKey, async (req, res) => {
+// Translate a text string via MyMemory (free, no API key required) and save to SQLite.
+app.post("/api/translate", async (req, res) => {
   const { text, source, target } = req.body || {};
 
   if (typeof text !== "string" || !text.trim()) {
@@ -111,44 +100,38 @@ app.post("/api/translate", requireApiKey, async (req, res) => {
     return res.status(400).json({ error: "Choose a valid source language." });
   }
 
-  try {
-    const upstream = await fetch(
-      `https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(API_KEY)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          q: text,
-          target,
-          ...(source && source !== "auto" ? { source } : {}),
-          format: "text"
-        })
-      }
-    );
+  const fromLang = !source || source === "auto" ? "autodetect" : source;
+  const langPair = `${fromLang}|${target}`;
 
+  try {
+    const url = new URL("https://api.mymemory.translated.net/get");
+    url.searchParams.set("q", text.trim());
+    url.searchParams.set("langpair", langPair);
+
+    const upstream = await fetch(url);
     const data = await upstream.json();
 
-    if (!upstream.ok) {
-      return res.status(upstream.status).json({
-        error: data.error?.message || "The translation service returned an error."
+    if (!upstream.ok || data.responseStatus !== 200) {
+      return res.status(502).json({
+        error: data.responseDetails || "The free translation service returned an error."
       });
     }
 
-    const result = data.data?.translations?.[0];
-    if (!result?.translatedText) {
+    const translatedText = data.responseData?.translatedText;
+    if (!translatedText) {
       return res.status(502).json({ error: "No translation was returned." });
     }
 
-    const detected = result.detectedSourceLanguage || source || "auto";
-    const info = saveTranslation.run(text, result.translatedText, detected, target);
+    const detected = data.responseData?.detectedLanguage || source || "auto";
+    const info = saveTranslation.run(text.trim(), translatedText, detected, target);
 
     res.json({
       id: info.lastInsertRowid,
-      translatedText: result.translatedText,
-      detectedSourceLanguage: result.detectedSourceLanguage || null
+      translatedText,
+      detectedSourceLanguage: data.responseData?.detectedLanguage || null
     });
   } catch (error) {
-    res.status(502).json({ error: "Could not contact the translation service." });
+    res.status(502).json({ error: "Could not contact the free translation service." });
   }
 });
 
@@ -173,8 +156,5 @@ app.delete("/api/history/:id", (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`LinguaFlow is running at http://localhost:${PORT}`);
-  if (!API_KEY) {
-    console.log("Add GOOGLE_TRANSLATE_API_KEY to .env to enable translation.");
-  }
+  console.log(`LinguaFlow is running at http://localhost:${PORT} (Free MyMemory API active)`);
 });
